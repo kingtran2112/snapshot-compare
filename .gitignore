@@ -1,0 +1,44 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+snapshot-compare
+cmd/snapshot-compare/snapshot-compare
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+coverage.txt
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Snapshot output directories and files
+snapshots/
+*.json
+!**/testdata/**/*.json
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.local

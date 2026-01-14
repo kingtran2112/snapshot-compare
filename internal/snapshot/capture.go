@@ -17,13 +17,15 @@ type CaptureOptions struct {
 	IncrementalField string
 	ExcludeTables    []string
 	MaxConcurrency   int
+	RowLimit         int // Maximum rows to capture per table (0 = unlimited)
 	ProgressCallback func(message string)
 }
 
 // DefaultCaptureOptions returns default options for snapshot capture
 func DefaultCaptureOptions() *CaptureOptions {
 	return &CaptureOptions{
-		MaxConcurrency: 5, // Process 5 tables concurrently by default
+		MaxConcurrency: 5,   // Process 5 tables concurrently by default
+		RowLimit:       100, // Capture 100 rows per table by default
 		ProgressCallback: func(message string) {
 			fmt.Println(message)
 		},
@@ -39,6 +41,7 @@ func CaptureSnapshot(ctx context.Context, db *database.DB, dbName, dbHost string
 	// Create new snapshot
 	snapshot := models.NewSnapshot(dbName, dbHost, opts.IncrementalField)
 	snapshot.Metadata.ExcludedTables = opts.ExcludeTables
+	snapshot.Metadata.RowLimit = opts.RowLimit
 
 	// Get PostgreSQL version
 	if version, err := db.Pool().Exec(ctx, "SELECT version()"); err == nil {
@@ -117,9 +120,17 @@ func captureTables(ctx context.Context, db *database.DB, tables []database.Table
 				return nil
 			}
 
-			// Fetch table data
+			// Fetch table data (with optional row limit)
 			startTime := time.Now()
-			tableData, err := db.FetchTableData(ctx, table.Schema, table.Name, opts.IncrementalField)
+			var tableData *database.TableData
+
+			if opts.RowLimit > 0 {
+				// Fetch limited rows
+				tableData, err = db.FetchTableDataWithLimit(ctx, table.Schema, table.Name, opts.IncrementalField, opts.RowLimit)
+			} else {
+				// Fetch all rows (no limit)
+				tableData, err = db.FetchTableData(ctx, table.Schema, table.Name, opts.IncrementalField)
+			}
 			elapsed := time.Since(startTime)
 
 			if err != nil {

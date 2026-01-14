@@ -19,6 +19,7 @@ type SnapshotMetadata struct {
 	PostgresVersion  string    `json:"postgres_version,omitempty"`
 	TableCount       int       `json:"table_count"`
 	TotalRows        int64     `json:"total_rows"`
+	RowLimit         int       `json:"row_limit"` // Max rows per table (0 = unlimited)
 	SkippedTables    []string  `json:"skipped_tables,omitempty"`
 	ExcludedTables   []string  `json:"excluded_tables,omitempty"`
 }

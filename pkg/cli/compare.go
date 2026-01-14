@@ -10,9 +10,11 @@ import (
 )
 
 var (
-	compareBeforePath string
-	compareAfterPath  string
-	compareOutputPath string
+	compareBeforePath  string
+	compareAfterPath   string
+	compareOutputPath  string
+	compareVerbose     bool
+	compareDetailLimit int
 )
 
 var compareCmd = &cobra.Command{
@@ -21,11 +23,33 @@ var compareCmd = &cobra.Command{
 	Long: `Compare two snapshot files and identify what changed.
 
 Reports new records by comparing the incremental field values between
-the "before" and "after" snapshots.`,
-	Example: `  # Basic comparison
+the "before" and "after" snapshots.
+
+Use --verbose to see detailed record data for each new record.`,
+	Example: `  # Basic comparison (shows counts only)
   snapshot-compare compare \
     --before ./snapshots/snapshot-2026-01-14-100000.json \
     --after ./snapshots/snapshot-2026-01-14-100530.json
+
+  # Verbose comparison (shows actual record data)
+  snapshot-compare compare \
+    --before snapshot1.json \
+    --after snapshot2.json \
+    --verbose
+
+  # Verbose with custom detail limit
+  snapshot-compare compare \
+    --before snapshot1.json \
+    --after snapshot2.json \
+    --verbose \
+    --detail-limit 20
+
+  # Show all new records (no limit)
+  snapshot-compare compare \
+    --before snapshot1.json \
+    --after snapshot2.json \
+    -v \
+    --detail-limit 0
 
   # Save report to file
   snapshot-compare compare \
@@ -39,6 +63,8 @@ func init() {
 	compareCmd.Flags().StringVar(&compareBeforePath, "before", "", "Path to 'before' snapshot JSON file (required)")
 	compareCmd.Flags().StringVar(&compareAfterPath, "after", "", "Path to 'after' snapshot JSON file (required)")
 	compareCmd.Flags().StringVar(&compareOutputPath, "output", "", "Save comparison report to file (optional)")
+	compareCmd.Flags().BoolVarP(&compareVerbose, "verbose", "v", false, "Show detailed record data for new records")
+	compareCmd.Flags().IntVar(&compareDetailLimit, "detail-limit", 10, "Max records to show per table in verbose mode (0 = unlimited)")
 
 	compareCmd.MarkFlagRequired("before")
 	compareCmd.MarkFlagRequired("after")
@@ -65,14 +91,19 @@ func runCompare(cmd *cobra.Command, args []string) error {
 
 	// Perform comparison
 	fmt.Println("Comparing snapshots...")
-	result, err := snapshot.CompareSnapshots(beforeSnapshot, afterSnapshot)
+	result, err := snapshot.CompareSnapshots(beforeSnapshot, afterSnapshot, compareVerbose)
 	if err != nil {
 		return fmt.Errorf("failed to compare snapshots: %w", err)
 	}
 	fmt.Println("✓ Comparison complete\n")
 
-	// Generate report
-	report := snapshot.FormatComparisonReport(result, compareBeforePath, compareAfterPath)
+	// Generate report with format options
+	formatOpts := snapshot.FormatOptions{
+		Verbose:     compareVerbose,
+		DetailLimit: compareDetailLimit,
+		MaxColWidth: 40,
+	}
+	report := snapshot.FormatComparisonReport(result, compareBeforePath, compareAfterPath, formatOpts)
 
 	// Output report
 	if compareOutputPath != "" {

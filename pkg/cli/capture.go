@@ -124,7 +124,7 @@ func runCapture(cmd *cobra.Command, args []string) error {
 
 	if len(snap.Metadata.SkippedTables) > 0 {
 		fmt.Printf("\nSkipped tables: %d\n", len(snap.Metadata.SkippedTables))
-		maxShow := 5
+		maxShow := 10
 		if len(snap.Metadata.SkippedTables) < maxShow {
 			maxShow = len(snap.Metadata.SkippedTables)
 		}

@@ -9,17 +9,19 @@ import (
 
 // ComparisonResult represents the result of comparing two snapshots
 type ComparisonResult struct {
-	TablesWithNewRecords map[string]int      // table name -> count of new records
-	TablesWithNoChanges  []string            // tables that had no changes
-	TablesOnlyInBefore   []string            // tables only in "before" snapshot
-	TablesOnlyInAfter    []string            // tables only in "after" snapshot
-	SkippedTables        []string            // tables skipped in comparison
-	TotalNewRecords      int                 // total count of new records across all tables
+	TablesWithNewRecords map[string]int                           // table name -> count of new records
+	NewRecordsData       map[string][]map[string]interface{}      // table name -> actual new records (populated when verbose=true)
+	TablesWithNoChanges  []string                                 // tables that had no changes
+	TablesOnlyInBefore   []string                                 // tables only in "before" snapshot
+	TablesOnlyInAfter    []string                                 // tables only in "after" snapshot
+	SkippedTables        []string                                 // tables skipped in comparison
+	TotalNewRecords      int                                      // total count of new records across all tables
 }
 
 // CompareSnapshots compares two snapshots and identifies new records
 // Returns a comparison result showing what changed between the snapshots
-func CompareSnapshots(before, after *models.Snapshot) (*ComparisonResult, error) {
+// If verbose is true, the actual new record data is included in the result
+func CompareSnapshots(before, after *models.Snapshot, verbose bool) (*ComparisonResult, error) {
 	// Validate snapshots
 	if err := ValidateSnapshot(before); err != nil {
 		return nil, fmt.Errorf("invalid 'before' snapshot: %w", err)
@@ -36,6 +38,7 @@ func CompareSnapshots(before, after *models.Snapshot) (*ComparisonResult, error)
 
 	result := &ComparisonResult{
 		TablesWithNewRecords: make(map[string]int),
+		NewRecordsData:       make(map[string][]map[string]interface{}),
 		TablesWithNoChanges:  []string{},
 		TablesOnlyInBefore:   []string{},
 		TablesOnlyInAfter:    []string{},
@@ -88,11 +91,14 @@ func CompareSnapshots(before, after *models.Snapshot) (*ComparisonResult, error)
 			continue
 		}
 
-		// Compare by counting new records
-		newRecordCount := countNewRecords(beforeTable, afterTable, before.Metadata.IncrementalField)
+		// Compare by counting new records (and collecting them if verbose)
+		newRecordCount, newRecords := getNewRecords(beforeTable, afterTable, before.Metadata.IncrementalField, verbose)
 
 		if newRecordCount > 0 {
 			result.TablesWithNewRecords[tableName] = newRecordCount
+			if verbose && newRecords != nil {
+				result.NewRecordsData[tableName] = newRecords
+			}
 			result.TotalNewRecords += newRecordCount
 		} else {
 			result.TablesWithNoChanges = append(result.TablesWithNoChanges, tableName)
@@ -108,29 +114,39 @@ func CompareSnapshots(before, after *models.Snapshot) (*ComparisonResult, error)
 	return result, nil
 }
 
-// countNewRecords counts how many records in "after" are new compared to "before"
+// getNewRecords returns both the count of new records and optionally the actual records
 // A record is considered "new" if its incremental field value is greater than
 // the maximum incremental field value in the "before" snapshot
-func countNewRecords(before, after models.TableSnapshot, incrementalField string) int {
+// If includeRecords is false, only the count is returned (memory efficient)
+// If includeRecords is true, also returns the actual new record data
+func getNewRecords(before, after models.TableSnapshot, incrementalField string, includeRecords bool) (int, []map[string]interface{}) {
 	// If "before" table was empty, all records in "after" are new
 	if before.RowCount == 0 {
-		return after.RowCount
+		if includeRecords {
+			return after.RowCount, after.Rows
+		}
+		return after.RowCount, nil
 	}
 
 	// If "after" table is empty or same size/smaller, no new records
 	if after.RowCount == 0 || after.RowCount <= before.RowCount {
-		return 0
+		return 0, nil
 	}
 
 	// Get the maximum incremental value from "before"
 	maxBeforeValue := before.MaxIncrementalValue
 	if maxBeforeValue == nil {
-		// If we don't have max value, fall back to counting all records in "after"
-		return after.RowCount
+		// If we don't have max value, fall back to all records in "after"
+		if includeRecords {
+			return after.RowCount, after.Rows
+		}
+		return after.RowCount, nil
 	}
 
-	// Count records in "after" with incremental value > maxBeforeValue
+	// Count/collect records in "after" with incremental value > maxBeforeValue
 	newCount := 0
+	var newRecords []map[string]interface{}
+
 	for _, row := range after.Rows {
 		afterValue, ok := row[incrementalField]
 		if !ok {
@@ -139,10 +155,21 @@ func countNewRecords(before, after models.TableSnapshot, incrementalField string
 
 		if compareIncrementalValues(afterValue, maxBeforeValue) > 0 {
 			newCount++
+			if includeRecords {
+				newRecords = append(newRecords, row)
+			}
 		}
 	}
 
-	return newCount
+	return newCount, newRecords
+}
+
+// countNewRecords counts how many records in "after" are new compared to "before"
+// A record is considered "new" if its incremental field value is greater than
+// the maximum incremental field value in the "before" snapshot
+func countNewRecords(before, after models.TableSnapshot, incrementalField string) int {
+	count, _ := getNewRecords(before, after, incrementalField, false)
+	return count
 }
 
 // compareIncrementalValues compares two incremental field values
@@ -210,7 +237,8 @@ func compareIncrementalValues(a, b interface{}) int {
 }
 
 // FormatComparisonReport generates a human-readable report from comparison results
-func FormatComparisonReport(result *ComparisonResult, beforePath, afterPath string) string {
+// The opts parameter controls display options (verbose, detail limit, etc.)
+func FormatComparisonReport(result *ComparisonResult, beforePath, afterPath string, opts FormatOptions) string {
 	report := ""
 
 	report += "=== Snapshot Comparison ===\n\n"
@@ -238,6 +266,19 @@ func FormatComparisonReport(result *ComparisonResult, beforePath, afterPath stri
 				report += "s"
 			}
 			report += "\n"
+
+			// Add detailed records if verbose mode enabled
+			if opts.Verbose {
+				if records, hasRecords := result.NewRecordsData[tableName]; hasRecords && len(records) > 0 {
+					// Extract columns from first record
+					var columns []string
+					for col := range records[0] {
+						columns = append(columns, col)
+					}
+					sort.Strings(columns) // Consistent ordering
+					report += formatRecordsTable(tableName, records, columns, opts.DetailLimit)
+				}
+			}
 		}
 		report += "\n"
 	}

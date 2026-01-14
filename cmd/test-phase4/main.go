@@ -40,14 +40,19 @@ func main() {
 
 	// Perform comparison
 	fmt.Println("Comparing snapshots...")
-	result, err := snapshot.CompareSnapshots(beforeSnapshot, afterSnapshot)
+	result, err := snapshot.CompareSnapshots(beforeSnapshot, afterSnapshot, false)
 	if err != nil {
 		log.Fatalf("❌ Failed to compare snapshots: %v", err)
 	}
 	fmt.Println("✓ Comparison complete\n")
 
 	// Generate and display report
-	report := snapshot.FormatComparisonReport(result, beforePath, afterPath)
+	formatOpts := snapshot.FormatOptions{
+		Verbose:     false,
+		DetailLimit: 10,
+		MaxColWidth: 40,
+	}
+	report := snapshot.FormatComparisonReport(result, beforePath, afterPath, formatOpts)
 	fmt.Println(report)
 
 	// Show statistics

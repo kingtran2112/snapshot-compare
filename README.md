@@ -78,7 +78,7 @@ Run your migration, execute API calls, or make manual database changes.
   --after ./snapshots/snapshot-2026-01-14-100530.json
 ```
 
-Output:
+Output (default):
 ```
 === Snapshot Comparison ===
 
@@ -93,6 +93,55 @@ NO CHANGES:
 SKIPPED (no incremental field):
   migrations, schema_versions
 ```
+
+### Verbose Mode
+
+Use the `--verbose` or `-v` flag to see detailed record data in a table format:
+
+```bash
+snapshot-compare compare \
+  --before snapshot1.json \
+  --after snapshot2.json \
+  --verbose
+```
+
+Output (verbose):
+```
+=== Snapshot Comparison ===
+
+NEW RECORDS:
+  users: 5 new records
+
+  Table: users
+  | id   | email                 | name         | created_at                  |
+  |------|-----------------------|--------------|----------------------------|
+  | 1001 | alice@example.com     | Alice Smith  | 2026-01-14 10:05:23.123456 |
+  | 1002 | bob@example.com       | Bob Jones    | 2026-01-14 10:05:24.234567 |
+  | 1003 | charlie@example.com   | Charlie Lee  | 2026-01-14 10:05:25.345678 |
+  | 1004 | diana@example.com     | Diana Prince | 2026-01-14 10:05:26.456789 |
+  | 1005 | eve@example.com       | Eve Adams    | 2026-01-14 10:05:27.567890 |
+
+  orders: 12 new records
+
+  Table: orders
+  | id   | user_id | total  | status   | created_at                  |
+  |------|---------|--------|----------|----------------------------|
+  | 5001 | 1001    | 123.45 | pending  | 2026-01-14 10:05:28.123456 |
+  | 5002 | 1002    | 456.78 | pending  | 2026-01-14 10:05:29.234567 |
+  ...
+  ... and 2 more records
+
+NO CHANGES:
+  products, categories, settings
+```
+
+**Verbose Mode Features:**
+- Displays actual record data in an aligned text table format
+- Shows column names and values for each new record
+- NULL values displayed as `<NULL>`, empty strings as `<empty>`
+- Long values automatically truncated (max 40 characters per column)
+- By default, shows first 10 records per table (use `--detail-limit` to adjust)
+- Use `--detail-limit 0` to show all new records (no limit)
 
 ## Command Reference
 
@@ -148,14 +197,36 @@ Compares two snapshot files and reports what changed.
 - `--before` (required): Path to the "before" snapshot JSON file
 - `--after` (required): Path to the "after" snapshot JSON file
 - `--output` (optional): Save comparison report to a file
+- `--verbose` / `-v` (optional): Show detailed record data for new records
+- `--detail-limit` (optional): Maximum records to display per table in verbose mode (default: 10, 0 = unlimited)
 
 **Examples:**
 
 ```bash
-# Basic comparison
+# Basic comparison (shows counts only)
 snapshot-compare compare \
   --before ./snapshots/snapshot-2026-01-14-100000.json \
   --after ./snapshots/snapshot-2026-01-14-100530.json
+
+# Verbose comparison (shows detailed record data)
+snapshot-compare compare \
+  --before snapshot1.json \
+  --after snapshot2.json \
+  --verbose
+
+# Verbose with custom detail limit (show 20 records per table)
+snapshot-compare compare \
+  --before snapshot1.json \
+  --after snapshot2.json \
+  -v \
+  --detail-limit 20
+
+# Show all new records (no limit)
+snapshot-compare compare \
+  --before snapshot1.json \
+  --after snapshot2.json \
+  --verbose \
+  --detail-limit 0
 
 # Save report to file
 snapshot-compare compare \

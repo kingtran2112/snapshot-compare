@@ -320,7 +320,44 @@ snapshot-compare compare \
   --before snapshot1.json \
   --after snapshot2.json \
   --output report.txt
+
+# Verbose mode: Show detailed record data
+snapshot-compare compare \
+  --before snapshot1.json \
+  --after snapshot2.json \
+  --verbose
+
+# Verbose with custom detail limit
+snapshot-compare compare \
+  --before snapshot1.json \
+  --after snapshot2.json \
+  -v \
+  --detail-limit 20
 ```
+
+### Verbose Mode for Detailed Record Display
+
+**Feature**: The compare command supports a `--verbose` (or `-v`) flag that displays detailed record data for new records in a formatted text table.
+
+**Implementation Details**:
+- Located in `internal/snapshot/format.go` - dedicated formatting utilities
+- `FormatOptions` struct controls display behavior
+- Records formatted as aligned text tables with proper column widths
+- NULL values display as `<NULL>`, empty strings as `<empty>`
+- Long values truncated at 40 characters with "..."
+- Complex types (JSONB, arrays) shown with descriptive summaries
+
+**Performance**:
+- All row data already loaded from JSON snapshot files
+- Verbose flag only affects display, not data loading
+- Minimal performance impact - just formats data already in memory
+- Memory usage bounded by capture row-limit (default 100 rows per table)
+
+**Usage**:
+- Default: Shows counts only (backward compatible)
+- `--verbose`: Shows first 10 records per table with full details
+- `--detail-limit N`: Shows first N records per table
+- `--detail-limit 0`: Shows all new records (unlimited)
 
 ## Common Use Cases
 

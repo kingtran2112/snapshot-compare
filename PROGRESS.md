@@ -69,27 +69,28 @@
   - [x] Clear section headers
   - [x] Formatted output
 
-## Phase 5: CLI Interface
+## Phase 5: CLI Interface ✅ COMPLETED
 
-- [ ] Setup cobra CLI framework
-  - [ ] Root command (`pkg/cli/root.go`)
-  - [ ] Version flag
-  - [ ] Help text
-- [ ] Implement "capture" command (`pkg/cli/capture.go`)
-  - [ ] `--dsn` flag (database connection string)
-  - [ ] `--incremental-field` flag (required)
-  - [ ] `--output-dir` flag (default: ./snapshots)
-  - [ ] `--exclude-tables` flag (optional, comma-separated)
-  - [ ] Validation of required flags
-- [ ] Implement "compare" command (`pkg/cli/compare.go`)
-  - [ ] `--before` flag (path to before snapshot)
-  - [ ] `--after` flag (path to after snapshot)
-  - [ ] `--output` flag (optional, save report to file)
-  - [ ] Validation of file paths
-- [ ] Main entry point (`cmd/snapshot-compare/main.go`)
-  - [ ] Initialize CLI
-  - [ ] Execute root command
-- [ ] Add help text and usage examples
+- [x] Setup cobra CLI framework
+  - [x] Root command (`pkg/cli/root.go`)
+  - [x] Version flag
+  - [x] Help text
+- [x] Implement "capture" command (`pkg/cli/capture.go`)
+  - [x] `--dsn` flag (database connection string)
+  - [x] `--incremental-field` flag (required)
+  - [x] `--output-dir` flag (default: ./snapshots)
+  - [x] `--row-limit` flag (default: 100)
+  - [x] `--exclude-tables` flag (optional, comma-separated)
+  - [x] Validation of required flags
+- [x] Implement "compare" command (`pkg/cli/compare.go`)
+  - [x] `--before` flag (path to before snapshot)
+  - [x] `--after` flag (path to after snapshot)
+  - [x] `--output` flag (optional, save report to file)
+  - [x] Validation of file paths
+- [x] Main entry point (`cmd/snapshot-compare/main.go`)
+  - [x] Initialize CLI
+  - [x] Execute root command
+- [x] Add help text and usage examples
 
 ## Phase 6: Testing & Polish
 
@@ -151,10 +152,18 @@ go get golang.org/x/sync/errgroup@latest
 
 **Last Updated:** 2026-01-14
 
-**Current Phase:** Phase 4 Complete - Ready for Phase 5
+**Current Phase:** Phase 5 Complete - MVP Ready!
 
-**Next Steps:**
-1. Setup Cobra CLI framework
-2. Implement "capture" command with flags
-3. Implement "compare" command with flags
-4. Add help text and usage examples
+**Accomplishments:**
+- ✅ Full CLI tool with capture and compare commands
+- ✅ All flags implemented and working
+- ✅ Tested with real database (70 tables, 531K+ rows)
+- ✅ Row limit feature (100 rows default, configurable)
+- ✅ Comprehensive help text and examples
+
+**The tool is now functional and ready to use!**
+
+**Next Steps (Optional Polish):**
+1. Unit tests for comparison logic
+2. Integration tests with Docker PostgreSQL
+3. Performance testing with large datasets

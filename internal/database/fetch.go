@@ -60,12 +60,12 @@ func formatUUID(b []byte) string {
 		b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
-// FetchTableData retrieves all data from a table, ordered by the incremental field
+// FetchTableData retrieves all data from a table, ordered by the incremental field in descending order (most recent first)
 // Returns structured data ready for JSON serialization
 func (db *DB) FetchTableData(ctx context.Context, schema, table, incrementalField string) (*TableData, error) {
 	// Build query with proper identifier quoting
 	query := fmt.Sprintf(
-		`SELECT * FROM %s.%s ORDER BY %s`,
+		`SELECT * FROM %s.%s ORDER BY %s DESC`,
 		pgx.Identifier{schema}.Sanitize(),
 		pgx.Identifier{table}.Sanitize(),
 		pgx.Identifier{incrementalField}.Sanitize(),
@@ -115,12 +115,12 @@ func (db *DB) FetchTableData(ctx context.Context, schema, table, incrementalFiel
 	}, nil
 }
 
-// FetchTableDataWithLimit retrieves a limited number of rows from a table
+// FetchTableDataWithLimit retrieves a limited number of rows from a table, ordered by the incremental field in descending order (most recent first)
 // Useful for testing or when dealing with very large tables
 func (db *DB) FetchTableDataWithLimit(ctx context.Context, schema, table, incrementalField string, limit int) (*TableData, error) {
 	// Build query with LIMIT clause
 	query := fmt.Sprintf(
-		`SELECT * FROM %s.%s ORDER BY %s LIMIT %d`,
+		`SELECT * FROM %s.%s ORDER BY %s DESC LIMIT %d`,
 		pgx.Identifier{schema}.Sanitize(),
 		pgx.Identifier{table}.Sanitize(),
 		pgx.Identifier{incrementalField}.Sanitize(),

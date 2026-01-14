@@ -121,8 +121,8 @@ Why start here:
    - Ensures fair representation across all tables
    - Small tables captured completely, large tables sampled
 
-2. **Ordered by incremental field**
-   - `ORDER BY incremental_field` ensures we get the most recent records
+2. **Ordered by incremental field (descending)**
+   - `ORDER BY incremental_field DESC` ensures we get the most recent records first
    - Most relevant for detecting new changes
    - Consistent sorting for comparison
 

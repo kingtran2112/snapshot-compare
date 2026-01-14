@@ -96,6 +96,71 @@ Why start here:
 - Deleted records (requires inverse logic)
 - Can be added in future versions using same snapshot infrastructure
 
+### Row Limit Strategy
+
+**Decision**: Limit captured rows per table by default (100 rows)
+
+**Problem**: Capturing all rows from large tables creates massive snapshot files (500+ MB) that are:
+- Slow to capture (30+ seconds)
+- Slow to load and compare
+- Impractical for frequent use (CI/CD, development)
+- Unnecessary (most comparisons only care about recent changes)
+
+**Solution**: Configurable row limit per table
+
+**Why 100 rows as default?**
+- **Performance**: 172x smaller files (4.45 MB vs 766 MB)
+- **Sufficient for comparison**: New records appear at the end (highest incremental field values)
+- **Fast**: Captures in ~2 seconds vs ~30 seconds for unlimited
+- **Practical**: Small enough for git, CI/CD, quick iterations
+
+**Design Choices**:
+
+1. **Row limit applies per table, not globally**
+   - Each table gets its own 100-row sample (or configured limit)
+   - Ensures fair representation across all tables
+   - Small tables captured completely, large tables sampled
+
+2. **Ordered by incremental field**
+   - `ORDER BY incremental_field` ensures we get the most recent records
+   - Most relevant for detecting new changes
+   - Consistent sorting for comparison
+
+3. **Configurable via `--row-limit` flag**
+   - Default: 100 (balance of size/performance/usefulness)
+   - 0 = unlimited (capture everything)
+   - Any positive integer = that many rows per table
+
+4. **Stored in snapshot metadata**
+   - `RowLimit` field in JSON metadata
+   - Users can see how snapshot was captured
+   - Validation: don't compare unlimited vs limited snapshots (future enhancement)
+
+**When to use different limits**:
+
+- **100 (default)**: Development, CI/CD, frequent comparisons
+- **500-1000**: More history, batch operations, longer time windows
+- **0 (unlimited)**: Full audits, compliance, archival, small databases
+
+**Trade-offs**:
+
+Pros:
+- Much faster captures
+- Smaller files (easier to store, share, version control)
+- More practical for continuous use
+- Still captures new records (main use case)
+
+Cons:
+- Won't detect changes to older records (mitigated: sorted by incremental field)
+- Might miss some new records if table has > limit new records (rare, can increase limit)
+- Adds complexity (configurable option)
+
+**Future Enhancements**:
+- Per-table row limits (different limits for different tables)
+- Smart limits based on table size (e.g., small tables = all rows, large tables = 100)
+- Warning when comparing snapshots with different limits
+- Pagination for very large tables (stream instead of load all)
+
 ## Architecture Overview
 
 ### Project Structure

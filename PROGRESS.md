@@ -15,22 +15,22 @@
 - [x] Write README.md with usage instructions
 - [x] Commit: "Setup project structure and dependencies"
 
-## Phase 2: Core Database Operations
+## Phase 2: Core Database Operations ✅ COMPLETED
 
-- [ ] Implement PostgreSQL connection manager (`internal/database/postgres.go`)
-  - [ ] Connection pooling
-  - [ ] DSN parsing
-  - [ ] Connection validation
-- [ ] Implement table discovery (`internal/database/schema.go`)
-  - [ ] Query information_schema for all tables
-  - [ ] Filter system tables
-- [ ] Implement incremental field validation
-  - [ ] Check if field exists in each table
-  - [ ] Validate field type is suitable for comparison
-- [ ] Implement data fetching with concurrent goroutines
-  - [ ] Per-table goroutines
-  - [ ] Error handling with errgroup
-  - [ ] Progress reporting
+- [x] Implement PostgreSQL connection manager (`internal/database/postgres.go`)
+  - [x] Connection pooling
+  - [x] DSN parsing
+  - [x] Connection validation
+- [x] Implement table discovery (`internal/database/schema.go`)
+  - [x] Query information_schema for all tables
+  - [x] Filter system tables
+- [x] Implement incremental field validation
+  - [x] Check if field exists in each table
+  - [x] Validate field type is suitable for comparison
+- [x] Implement data fetching (`internal/database/fetch.go`)
+  - [x] Fetch table data ordered by incremental field
+  - [x] Handle PostgreSQL data types
+  - [x] Get max incremental value for comparison
 
 ## Phase 3: Snapshot Capture
 
@@ -151,10 +151,11 @@ go get golang.org/x/sync/errgroup@latest
 
 **Last Updated:** 2026-01-14
 
-**Current Phase:** Phase 1 Complete - Ready for Phase 2
+**Current Phase:** Phase 2 Complete - Ready for Phase 3
 
 **Next Steps:**
-1. Implement PostgreSQL connection manager
-2. Implement table discovery
-3. Implement incremental field validation
-4. Implement data fetching with concurrent goroutines
+1. Define snapshot data structures
+2. Implement JSON serialization/deserialization
+3. Implement snapshot file naming convention
+4. Implement concurrent table snapshot capture
+5. Add progress indicators

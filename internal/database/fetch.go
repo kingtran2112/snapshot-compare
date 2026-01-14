@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
@@ -15,6 +16,48 @@ type TableData struct {
 	Columns          []string                 `json:"columns"`
 	Rows             []map[string]interface{} `json:"rows"`
 	RowCount         int                      `json:"row_count"`
+}
+
+// PostgreSQL type OIDs
+const (
+	pgTypeUUID = 2950 // UUID type OID
+)
+
+// convertToJSONFriendly converts PostgreSQL values to JSON-friendly formats
+// Handles special cases like UUIDs (byte arrays) -> strings based on the field's PostgreSQL type
+func convertToJSONFriendly(value interface{}, oid uint32) interface{} {
+	if value == nil {
+		return nil
+	}
+
+	// Handle byte arrays based on PostgreSQL type
+	switch v := value.(type) {
+	case [16]byte:
+		// If it's a UUID type, convert to standard UUID string format
+		if oid == pgTypeUUID {
+			return formatUUID(v[:])
+		}
+		// Otherwise, convert to hex string
+		return hex.EncodeToString(v[:])
+	case []byte:
+		// If it's a UUID type and exactly 16 bytes, convert to UUID string
+		if oid == pgTypeUUID && len(v) == 16 {
+			return formatUUID(v)
+		}
+		// For other byte arrays, convert to hex string
+		return hex.EncodeToString(v)
+	default:
+		return value
+	}
+}
+
+// formatUUID formats a 16-byte array as a UUID string
+func formatUUID(b []byte) string {
+	if len(b) != 16 {
+		return hex.EncodeToString(b)
+	}
+	return fmt.Sprintf("%x-%x-%x-%x-%x",
+		b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
 // FetchTableData retrieves all data from a table, ordered by the incremental field
@@ -34,11 +77,13 @@ func (db *DB) FetchTableData(ctx context.Context, schema, table, incrementalFiel
 	}
 	defer rows.Close()
 
-	// Get column names from field descriptions
+	// Get column names and types from field descriptions
 	fieldDescriptions := rows.FieldDescriptions()
 	columns := make([]string, len(fieldDescriptions))
+	columnOIDs := make([]uint32, len(fieldDescriptions))
 	for i, fd := range fieldDescriptions {
 		columns[i] = string(fd.Name)
+		columnOIDs[i] = fd.DataTypeOID
 	}
 
 	// Fetch all rows
@@ -51,7 +96,7 @@ func (db *DB) FetchTableData(ctx context.Context, schema, table, incrementalFiel
 
 		row := make(map[string]interface{})
 		for i, col := range columns {
-			row[col] = values[i]
+			row[col] = convertToJSONFriendly(values[i], columnOIDs[i])
 		}
 		data = append(data, row)
 	}
@@ -88,11 +133,13 @@ func (db *DB) FetchTableDataWithLimit(ctx context.Context, schema, table, increm
 	}
 	defer rows.Close()
 
-	// Get column names
+	// Get column names and types from field descriptions
 	fieldDescriptions := rows.FieldDescriptions()
 	columns := make([]string, len(fieldDescriptions))
+	columnOIDs := make([]uint32, len(fieldDescriptions))
 	for i, fd := range fieldDescriptions {
 		columns[i] = string(fd.Name)
+		columnOIDs[i] = fd.DataTypeOID
 	}
 
 	// Fetch rows
@@ -105,7 +152,7 @@ func (db *DB) FetchTableDataWithLimit(ctx context.Context, schema, table, increm
 
 		row := make(map[string]interface{})
 		for i, col := range columns {
-			row[col] = values[i]
+			row[col] = convertToJSONFriendly(values[i], columnOIDs[i])
 		}
 		data = append(data, row)
 	}

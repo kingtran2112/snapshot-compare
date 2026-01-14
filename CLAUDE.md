@@ -131,6 +131,39 @@ Before JSON + After JSON → Load & Parse → Compare by Incremental Field → R
 - Bounded concurrency (max N tables at once) to avoid overwhelming database
 - Progress reporting to show which tables are being processed
 
+## Development Workflow
+
+### Progress Tracking
+
+**IMPORTANT**: All project progress is tracked in the `PROGRESS.md` file.
+
+- Every phase of development must be tracked in PROGRESS.md
+- Update checkboxes `[ ]` to `[x]` as tasks are completed
+- Keep the "Current Status" and "Next Steps" sections up to date
+- After completing each phase, commit the changes with a descriptive message
+
+### Git Commit Strategy
+
+- Commit after completing each major phase (not individual tasks)
+- Use clear, descriptive commit messages that explain what was accomplished
+- Example commit messages:
+  - "Setup project structure and dependencies"
+  - "Implement database connection and table discovery"
+  - "Add snapshot capture with concurrent processing"
+  - "Implement snapshot comparison logic"
+- Include both code changes and PROGRESS.md updates in each commit
+- This creates a clear history of development milestones
+- Keep commit messages professional and concise without any additional attribution lines
+
+### Phase Completion Checklist
+
+When finishing a phase:
+1. Mark all completed tasks in PROGRESS.md
+2. Update "Current Status" section
+3. Update "Next Steps" section
+4. Test that the phase functionality works
+5. Commit with message: "Phase N: [description]"
+
 ## Development Guidelines
 
 ### Code Style

@@ -53,21 +53,21 @@
   - [x] Show which tables are being processed
   - [x] Show row counts and timing
 
-## Phase 4: Snapshot Comparison
+## Phase 4: Snapshot Comparison ✅ COMPLETED
 
-- [ ] Load two snapshots from JSON files (`internal/snapshot/compare.go`)
-- [ ] Implement comparison logic for NEW records only
-  - [ ] Compare by incremental field values
-  - [ ] Identify records in "after" not in "before"
-  - [ ] Handle NULL values correctly
-- [ ] Generate comparison report
-  - [ ] Table-by-table breakdown
-  - [ ] Count of new records per table
-  - [ ] List of skipped tables
-  - [ ] Summary statistics
-- [ ] Output results in human-readable format
-  - [ ] Clear section headers
-  - [ ] Formatted output
+- [x] Load two snapshots from JSON files (`internal/snapshot/compare.go`)
+- [x] Implement comparison logic for NEW records only
+  - [x] Compare by incremental field values
+  - [x] Identify records in "after" not in "before"
+  - [x] Handle NULL values correctly
+- [x] Generate comparison report
+  - [x] Table-by-table breakdown
+  - [x] Count of new records per table
+  - [x] List of skipped tables
+  - [x] Summary statistics
+- [x] Output results in human-readable format
+  - [x] Clear section headers
+  - [x] Formatted output
 
 ## Phase 5: CLI Interface
 
@@ -151,10 +151,10 @@ go get golang.org/x/sync/errgroup@latest
 
 **Last Updated:** 2026-01-14
 
-**Current Phase:** Phase 3 Complete - Ready for Phase 4
+**Current Phase:** Phase 4 Complete - Ready for Phase 5
 
 **Next Steps:**
-1. Load two snapshots from JSON files
-2. Implement comparison logic for NEW records only
-3. Generate comparison report
-4. Output results in human-readable format
+1. Setup Cobra CLI framework
+2. Implement "capture" command with flags
+3. Implement "compare" command with flags
+4. Add help text and usage examples

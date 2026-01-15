@@ -16,7 +16,7 @@ func main() {
 	dbHost := getEnv("DB_HOST", "127.0.0.1")
 	dbPort := getEnv("DB_PORT", "5432")
 	dbUser := getEnv("DB_USERNAME", "testuser")
-	dbPass := getEnv("DB_PASSWORD", "password")
+	dbPass := getEnv("DB_PASSWORD", "testpass")
 
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		dbUser, dbPass, dbHost, dbPort, dbName)

@@ -63,14 +63,29 @@ func GenerateFilename(timestamp time.Time) string {
 // Returns zero time if the filename doesn't match the expected format
 func ParseFilenameTimestamp(filename string) (time.Time, error) {
 	// Expected format: snapshot-2006-01-02-150405.json
-	var year, month, day, hour, min, sec int
-	_, err := fmt.Sscanf(filename, "snapshot-%d-%d-%d-%d%d%d.json",
-		&year, &month, &day, &hour, &min, &sec)
+	const prefix = "snapshot-"
+	const suffix = ".json"
+	const layout = "2006-01-02-150405"
+
+	if len(filename) < len(prefix)+len(suffix)+len(layout) {
+		return time.Time{}, fmt.Errorf("invalid snapshot filename format: too short")
+	}
+
+	if filename[:len(prefix)] != prefix {
+		return time.Time{}, fmt.Errorf("invalid snapshot filename format: missing prefix")
+	}
+
+	if filename[len(filename)-len(suffix):] != suffix {
+		return time.Time{}, fmt.Errorf("invalid snapshot filename format: missing suffix")
+	}
+
+	timestampStr := filename[len(prefix) : len(filename)-len(suffix)]
+	t, err := time.ParseInLocation(layout, timestampStr, time.Local)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("invalid snapshot filename format: %w", err)
 	}
 
-	return time.Date(year, time.Month(month), day, hour, min, sec, 0, time.Local), nil
+	return t, nil
 }
 
 // ValidateSnapshot performs basic validation on a snapshot

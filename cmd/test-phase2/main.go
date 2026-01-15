@@ -21,7 +21,8 @@ func main() {
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		dbUser, dbPass, dbHost, dbPort, dbName)
 
-	fmt.Println("=== Phase 2 Test: Core Database Operations ===\n")
+	fmt.Println("=== Phase 2 Test: Core Database Operations ===")
+	fmt.Println()
 	fmt.Printf("Database: %s@%s:%s/%s\n\n", dbUser, dbHost, dbPort, dbName)
 
 	ctx := context.Background()

@@ -24,7 +24,8 @@ func main() {
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		dbUser, dbPass, dbHost, dbPort, dbName)
 
-	fmt.Println("=== End-to-End Comparison Test ===\n")
+	fmt.Println("=== End-to-End Comparison Test ===")
+	fmt.Println()
 	fmt.Printf("Database: %s@%s:%s/%s\n", dbUser, dbHost, dbPort, dbName)
 	fmt.Printf("Incremental Field: %s\n\n", incrementalField)
 
@@ -37,7 +38,8 @@ func main() {
 		log.Fatalf("❌ Failed to connect: %v", err)
 	}
 	defer db.Close()
-	fmt.Println("✓ Connected\n")
+	fmt.Println("✓ Connected")
+	fmt.Println()
 
 	// Step 2: Capture "before" snapshot (only test_account table)
 	fmt.Println("Step 2: Capturing 'before' snapshot (config_map table only)...")
@@ -103,7 +105,8 @@ func main() {
 	if err != nil {
 		log.Fatalf("❌ Failed to compare snapshots: %v", err)
 	}
-	fmt.Println("✓ Comparison complete\n")
+	fmt.Println("✓ Comparison complete")
+	fmt.Println()
 
 	// Display report
 	formatOpts := snapshot.FormatOptions{

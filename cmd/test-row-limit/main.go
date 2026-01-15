@@ -31,7 +31,8 @@ func main() {
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		dbUser, dbPass, dbHost, dbPort, dbName)
 
-	fmt.Println("=== Row Limit Test ===\n")
+	fmt.Println("=== Row Limit Test ===")
+	fmt.Println()
 	fmt.Printf("Database: %s@%s:%s/%s\n", dbUser, dbHost, dbPort, dbName)
 	fmt.Printf("Incremental Field: %s\n", incrementalField)
 	fmt.Printf("Row Limit: ")
@@ -51,7 +52,8 @@ func main() {
 		log.Fatalf("❌ Failed to connect: %v", err)
 	}
 	defer db.Close()
-	fmt.Println("✓ Connected successfully\n")
+	fmt.Println("✓ Connected successfully")
+	fmt.Println()
 
 	// Prepare capture options with row limit
 	opts := snapshot.DefaultCaptureOptions()

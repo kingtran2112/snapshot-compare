@@ -95,7 +95,8 @@ func runCompare(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("failed to compare snapshots: %w", err)
 	}
-	fmt.Println("✓ Comparison complete\n")
+	fmt.Println("✓ Comparison complete")
+	fmt.Println()
 
 	// Generate report with format options
 	formatOpts := snapshot.FormatOptions{

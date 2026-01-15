@@ -21,7 +21,8 @@ func main() {
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		dbUser, dbPass, dbHost, dbPort, dbName)
 
-	fmt.Println("=== UUID Fix Test ===\n")
+	fmt.Println("=== UUID Fix Test ===")
+	fmt.Println()
 	fmt.Printf("Fetching 3 rows from public.account table...\n\n")
 
 	ctx := context.Background()

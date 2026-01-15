@@ -73,7 +73,8 @@ func runCapture(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to connect to database: %w", err)
 	}
 	defer db.Close()
-	fmt.Println("✓ Connected successfully\n")
+	fmt.Println("✓ Connected successfully")
+	fmt.Println()
 
 	// Prepare capture options
 	opts := snapshot.DefaultCaptureOptions()

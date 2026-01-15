@@ -9,7 +9,8 @@ import (
 )
 
 func main() {
-	fmt.Println("=== Phase 4 Test: Snapshot Comparison ===\n")
+	fmt.Println("=== Phase 4 Test: Snapshot Comparison ===")
+	fmt.Println()
 
 	// Check command line arguments
 	if len(os.Args) < 3 {
@@ -44,7 +45,8 @@ func main() {
 	if err != nil {
 		log.Fatalf("❌ Failed to compare snapshots: %v", err)
 	}
-	fmt.Println("✓ Comparison complete\n")
+	fmt.Println("✓ Comparison complete")
+	fmt.Println()
 
 	// Generate and display report
 	formatOpts := snapshot.FormatOptions{

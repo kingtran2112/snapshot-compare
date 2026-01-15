@@ -23,7 +23,8 @@ func main() {
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		dbUser, dbPass, dbHost, dbPort, dbName)
 
-	fmt.Println("=== Phase 3 Test: Snapshot Capture ===\n")
+	fmt.Println("=== Phase 3 Test: Snapshot Capture ===")
+	fmt.Println()
 	fmt.Printf("Database: %s@%s:%s/%s\n", dbUser, dbHost, dbPort, dbName)
 	fmt.Printf("Incremental Field: %s\n", incrementalField)
 	fmt.Printf("Output Directory: ./test-snapshots\n\n")
@@ -37,7 +38,8 @@ func main() {
 		log.Fatalf("❌ Failed to connect: %v", err)
 	}
 	defer db.Close()
-	fmt.Println("✓ Connected successfully\n")
+	fmt.Println("✓ Connected successfully")
+	fmt.Println()
 
 	// Prepare capture options
 	opts := snapshot.DefaultCaptureOptions()
